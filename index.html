@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LATENT — a photography journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,450;0,9..144,600;1,9..144,400&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black: #0c0b09;
+    --shadow: #050403;
+    --paper: #f1ead9;
+    --paper-dim: #cfc6b2;
+    --safelight: #c1432e;
+    --amber: #c98a1f;
+    --taupe: #8a8377;
+    --hair: rgba(241,234,217,0.14);
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--black);
+    color:var(--paper);
+    font-family:'Inter', sans-serif;
+    font-weight:400;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* film grain overlay */
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:200;
+    opacity:0.05; mix-blend-mode:overlay;
+  }
+
+  ::selection{ background:var(--safelight); color:var(--paper); }
+
+  a{ color:inherit; }
+
+  .mono{
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:0.04em;
+  }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--amber);
+    display:flex;
+    align-items:center;
+    gap:0.6em;
+  }
+  .eyebrow::before{
+    content:'';
+    width:6px; height:6px; border-radius:50%;
+    background:var(--safelight);
+    box-shadow:0 0 8px 1px var(--safelight);
+  }
+
+  h1,h2,h3{ font-family:'Fraunces', serif; font-weight:450; line-height:1.05; }
+
+  section{ position:relative; padding:7rem 8vw; max-width:1400px; margin:0 auto; }
+  @media (max-width:720px){ section{ padding:5rem 6vw; } }
+
+  /* ---------- Nav ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:1.6rem 8vw;
+    mix-blend-mode:difference;
+  }
+  .logo{
+    font-family:'Fraunces', serif; font-weight:600; font-size:1.1rem;
+    letter-spacing:0.02em;
+  }
+  .logo span{ color:var(--safelight); }
+  nav .links{ display:flex; gap:2.2rem; font-size:0.82rem; font-family:'JetBrains Mono',monospace; letter-spacing:0.04em; }
+  nav .links a{ text-decoration:none; opacity:0.85; }
+  nav .links a:hover{ opacity:1; }
+  @media (max-width:720px){ nav .links{ display:none; } }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    min-height:100svh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding-top:9rem;
+    border-bottom:1px solid var(--hair);
+  }
+  .frame-meta{
+    display:flex; gap:2.4rem; flex-wrap:wrap;
+    font-size:0.78rem; color:var(--paper-dim);
+    margin-bottom:2.2rem;
+  }
+  .frame-meta b{ color:var(--paper); font-weight:500; }
+
+  .hero h1{
+    font-size:clamp(3rem, 9vw, 7.2rem);
+    color:var(--paper);
+    max-width:14ch;
+  }
+  .hero h1 em{ font-style:italic; color:var(--safelight); font-weight:400; }
+
+  .hero-sub{
+    margin-top:2rem;
+    max-width:44ch;
+    font-size:1.05rem;
+    color:var(--paper-dim);
+    line-height:1.6;
+  }
+
+  .hero-bottom{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    margin-top:4.5rem; gap:2rem; flex-wrap:wrap;
+  }
+  .scroll-cue{
+    font-family:'JetBrains Mono',monospace; font-size:0.72rem;
+    color:var(--taupe); display:flex; align-items:center; gap:0.6rem;
+  }
+  .scroll-cue .bar{ width:1px; height:38px; background:var(--taupe); position:relative; overflow:hidden; }
+  .scroll-cue .bar::after{
+    content:''; position:absolute; top:-100%; left:0; width:100%; height:100%;
+    background:var(--safelight); animation:drip 2.2s ease-in-out infinite;
+  }
+  @keyframes drip{ 0%{top:-100%;} 60%{top:100%;} 100%{top:100%;} }
+
+  /* ---------- Statement ---------- */
+  .statement{
+    border-bottom:1px solid var(--hair);
+  }
+  .statement p{
+    font-family:'Fraunces', serif;
+    font-weight:300;
+    font-style:italic;
+    font-size:clamp(1.5rem, 3.2vw, 2.6rem);
+    line-height:1.35;
+    max-width:22ch;
+    color:var(--paper-dim);
+  }
+  .statement p strong{ font-style:normal; color:var(--paper); font-weight:450; }
+
+  /* ---------- Contact sheet ---------- */
+  .sheet-header{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    margin-bottom:3rem; flex-wrap:wrap; gap:1rem;
+    border-bottom:1px solid var(--hair);
+    padding-bottom:2rem;
+  }
+  .sheet-header h2{ font-size:clamp(2rem,4vw,3rem); }
+
+  .filmstrip{
+    background:var(--shadow);
+    padding:1.4rem 0;
+    position:relative;
+  }
+  .sprockets{
+    display:flex; justify-content:space-between;
+    padding:0 1.2rem;
+  }
+  .sprockets span{
+    width:11px; height:8px; background:var(--black);
+    border-radius:2px;
+  }
+  .sprockets.top{ margin-bottom:1.4rem; }
+  .sprockets.bottom{ margin-top:1.4rem; }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:0;
+  }
+  @media (max-width:900px){ .grid{ grid-template-columns:repeat(2,1fr); } }
+
+  .frame{
+    aspect-ratio:4/5;
+    position:relative;
+    border:1px solid var(--black);
+    overflow:hidden;
+    cursor:crosshair;
+  }
+  .frame .tone{
+    position:absolute; inset:0;
+    transition:transform 0.7s cubic-bezier(.2,.8,.2,1), filter 0.5s;
+  }
+  .frame:hover .tone{ transform:scale(1.06); filter:brightness(1.08); }
+
+  .frame .num{
+    position:absolute; top:0.6rem; left:0.7rem;
+    font-family:'JetBrains Mono',monospace; font-size:0.68rem;
+    color:rgba(241,234,217,0.75);
+    z-index:2;
+  }
+  .frame .exif{
+    position:absolute; left:0.7rem; bottom:0.6rem; right:0.7rem;
+    font-family:'JetBrains Mono',monospace; font-size:0.66rem;
+    color:var(--paper);
+    z-index:2;
+    opacity:0; transform:translateY(6px);
+    transition:opacity 0.35s, transform 0.35s;
+    text-shadow:0 1px 6px rgba(0,0,0,0.7);
+  }
+  .frame:hover .exif{ opacity:1; transform:translateY(0); }
+  .frame::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.55) 100%);
+    z-index:1;
+  }
+
+  .frame .label{
+    position:absolute; top:0.6rem; right:0.7rem;
+    font-family:'JetBrains Mono',monospace; font-size:0.62rem;
+    color:rgba(241,234,217,0.6); z-index:2; text-transform:uppercase;
+  }
+
+  /* ---------- Exposure triangle (signature interactive) ---------- */
+  .exposure{ border-bottom:1px solid var(--hair); }
+  .exposure-inner{
+    display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center;
+  }
+  @media (max-width:900px){ .exposure-inner{ grid-template-columns:1fr; gap:3rem; } }
+
+  .exposure h2{ font-size:clamp(2rem,4vw,3rem); margin-bottom:1.2rem; }
+  .exposure p.desc{ color:var(--paper-dim); line-height:1.65; max-width:42ch; margin-bottom:2.4rem; }
+
+  .dial-row{ margin-bottom:1.8rem; }
+  .dial-row-head{
+    display:flex; justify-content:space-between;
+    font-family:'JetBrains Mono',monospace; font-size:0.75rem;
+    margin-bottom:0.6rem;
+  }
+  .dial-row-head .name{ color:var(--paper-dim); text-transform:uppercase; letter-spacing:0.08em; font-size:0.68rem; }
+  .dial-row-head .val{ color:var(--amber); }
+
+  input[type=range]{
+    -webkit-appearance:none; width:100%; height:1px;
+    background:var(--hair); outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:14px; height:14px; border-radius:50%;
+    background:var(--paper); border:2px solid var(--safelight);
+    cursor:pointer; margin-top:0;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:14px; height:14px; border-radius:50%;
+    background:var(--paper); border:2px solid var(--safelight); cursor:pointer;
+  }
+
+  .preview-wrap{
+    display:flex; flex-direction:column; align-items:center; gap:1.4rem;
+  }
+  .preview{
+    width:100%; max-width:340px; aspect-ratio:4/5;
+    border-radius:2px; position:relative; overflow:hidden;
+    border:1px solid var(--hair);
+    background:radial-gradient(ellipse at 35% 30%, #8a6a4f, #362a20 55%, #14100c 100%);
+  }
+  .preview .wash{
+    position:absolute; inset:0; background:var(--paper);
+    opacity:0; transition:opacity 0.15s linear;
+    mix-blend-mode:overlay;
+  }
+  .preview .grain-local{ position:absolute; inset:0; opacity:0.18; mix-blend-mode:overlay; }
+  .preview .frame-tag{
+    position:absolute; bottom:0.7rem; left:0.7rem;
+    font-family:'JetBrains Mono',monospace; font-size:0.66rem; color:var(--paper);
+    text-shadow:0 1px 6px rgba(0,0,0,0.8);
+  }
+  .verdict{
+    font-family:'JetBrains Mono',monospace; font-size:0.75rem;
+    color:var(--taupe); text-align:center; min-height:1.2em;
+  }
+  .verdict.good{ color:var(--amber); }
+
+  /* ---------- Journal ---------- */
+  .journal{ border-bottom:1px solid var(--hair); }
+  .journal-list{ display:flex; flex-direction:column; }
+  .entry{
+    display:grid; grid-template-columns:120px 1fr 40px;
+    gap:2rem; padding:2.2rem 0; border-top:1px solid var(--hair);
+    align-items:baseline; transition:padding-left 0.3s;
+  }
+  .entry:last-child{ border-bottom:1px solid var(--hair); }
+  .entry:hover{ padding-left:0.6rem; }
+  .entry .date{ font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--taupe); }
+  .entry h3{ font-size:1.4rem; font-weight:450; color:var(--paper); }
+  .entry .excerpt{ color:var(--paper-dim); font-size:0.92rem; margin-top:0.5rem; max-width:56ch; line-height:1.6; }
+  .entry .arrow{ font-size:1.1rem; color:var(--safelight); text-align:right; transition:transform 0.3s; }
+  .entry:hover .arrow{ transform:translateX(6px); }
+  @media (max-width:720px){ .entry{ grid-template-columns:1fr; gap:0.6rem; } .entry .arrow{ display:none; } }
+
+  /* ---------- Footer ---------- */
+  footer{
+    padding:5rem 8vw 3rem;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:2.4rem;
+  }
+  footer .mark{ font-family:'Fraunces', serif; font-size:1.6rem; }
+  footer .mark span{ color:var(--safelight); }
+  footer .cols{ display:flex; gap:4rem; flex-wrap:wrap; }
+  footer .col h4{
+    font-family:'JetBrains Mono',monospace; font-size:0.68rem; letter-spacing:0.1em;
+    text-transform:uppercase; color:var(--taupe); margin-bottom:0.9rem;
+  }
+  footer .col a{ display:block; text-decoration:none; font-size:0.9rem; color:var(--paper-dim); margin-bottom:0.5rem; }
+  footer .col a:hover{ color:var(--paper); }
+  .fine{ margin-top:3rem; font-family:'JetBrains Mono',monospace; font-size:0.68rem; color:var(--taupe); width:100%; border-top:1px solid var(--hair); padding-top:1.6rem; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+<svg class="grain" width="100%" height="100%">
+  <filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/></filter>
+  <rect width="100%" height="100%" filter="url(#noise)"/>
+</svg>
+
+<nav>
+  <div class="logo">LAT<span>&middot;</span>ENT</div>
+  <div class="links">
+    <a href="#frames">Frames</a>
+    <a href="#exposure">Exposure</a>
+    <a href="#journal">Journal</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <section style="padding-top:0; padding-bottom:0;">
+    <div class="frame-meta mono">
+      <span>35MM · <b>KODAK PORTRA 400</b></span>
+      <span>f/2.8 · <b>1/250s</b></span>
+      <span>ISO <b>400</b></span>
+      <span>DEVELOPED IN <b>C-41</b></span>
+    </div>
+    <h1>Every photograph<br>begins as an <em>image no one<br>can see yet.</em></h1>
+    <p class="hero-sub">LATENT is a journal about the craft underneath the image — light, timing, chemistry, restraint. Notes from behind the shutter, and a small selection of frames from the archive.</p>
+
+    <div class="hero-bottom">
+      <div class="eyebrow">ROLL 014 &nbsp;/&nbsp; FRAME 01 OF 24</div>
+      <div class="scroll-cue"><div class="bar"></div>SCROLL</div>
+    </div>
+  </section>
+</header>
+
+<section class="statement">
+  <p>A camera doesn't capture what a place <strong>looks</strong> like. It records what you decided was <strong>worth the exposure</strong> — and everything you chose to leave in the dark.</p>
+</section>
+
+<section class="sheet-header" id="frames" style="border-bottom:none; padding-bottom:0; margin-bottom:0;">
+  <div>
+    <div class="eyebrow" style="margin-bottom:1rem;">Contact sheet</div>
+    <h2>Selects from the archive</h2>
+  </div>
+  <p class="mono" style="font-size:0.78rem; color:var(--taupe); max-width:32ch;">Hover a frame to read its metadata — the settings behind the shot, not just the shot.</p>
+</section>
+
+<section style="padding-top:2.5rem;">
+  <div class="filmstrip">
+    <div class="sprockets top">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="grid">
+      <div class="frame">
+        <div class="tone" style="background:radial-gradient(ellipse at 70% 20%, #d8b46a, #7a5230 45%, #1c1510 100%);"></div>
+        <div class="num">01</div>
+        <div class="label">street</div>
+        <div class="exif">f/1.8 · 1/500s · ISO 200 · TRI-X 400</div>
+      </div>
+      <div class="frame">
+        <div class="tone" style="background:linear-gradient(160deg, #29414a, #0e1a1e 60%, #030607 100%);"></div>
+        <div class="num">02</div>
+        <div class="label">nocturne</div>
+        <div class="exif">f/2.0 · 4s · ISO 1600 · pushed +1</div>
+      </div>
+      <div class="frame">
+        <div class="tone" style="background:radial-gradient(circle at 50% 40%, #c96b4e, #5c2c22 50%, #170d0a 100%);"></div>
+        <div class="num">03</div>
+        <div class="label">portrait</div>
+        <div class="exif">f/2.8 · 1/125s · ISO 400 · Portra</div>
+      </div>
+      <div class="frame">
+        <div class="tone" style="background:linear-gradient(200deg, #7f8f7a, #2d3a2c 55%, #0b0f0a 100%);"></div>
+        <div class="num">04</div>
+        <div class="label">landscape</div>
+        <div class="exif">f/11 · 1/60s · ISO 100 · Velvia</div>
+      </div>
+      <div class="frame">
+        <div class="tone" style="background:radial-gradient(ellipse at 30% 70%, #b48a3f, #402c14 55%, #0d0904 100%);"></div>
+        <div class="num">05</div>
+        <div class="label">interior</div>
+        <div class="exif">f/4 · 1/30s · ISO 800 · window light</div>
+      </div>
+      <div class="frame">
+        <div class="tone" style="background:linear-gradient(140deg, #445a66, #16232a 60%, #050809 100%);"></div>
+        <div class="num">06</div>
+        <div class="label">architecture</div>
+        <div class="exif">f/8 · 1/250s · ISO 100 · shift lens</div>
+      </div>
+      <div class="frame">
+        <div class="tone" style="background:radial-gradient(circle at 60% 30%, #e0c28c, #8a6032 50%, #241708 100%);"></div>
+        <div class="num">07</div>
+        <div class="label">still life</div>
+        <div class="exif">f/5.6 · 1/15s · ISO 100 · softbox</div>
+      </div>
+      <div class="frame">
+        <div class="tone" style="background:linear-gradient(190deg, #5a3f52, #221724 60%, #060406 100%);"></div>
+        <div class="num">08</div>
+        <div class="label">low light</div>
+        <div class="exif">f/1.4 · 1/60s · ISO 3200 · handheld</div>
+      </div>
+    </div>
+    <div class="sprockets bottom">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+</section>
+
+<section class="exposure" id="exposure">
+  <div class="exposure-inner">
+    <div>
+      <div class="eyebrow" style="margin-bottom:1.2rem;">The exposure triangle</div>
+      <h2>Three dials,<br>one decision.</h2>
+      <p class="desc">Aperture, shutter speed, and ISO all control the same thing — how much light reaches the frame — but each leaves a different fingerprint: depth of field, motion, and grain. Move the dials and watch the frame respond.</p>
+
+      <div class="dial-row">
+        <div class="dial-row-head"><span class="name">Aperture</span><span class="val mono" id="apVal">f/2.8</span></div>
+        <input type="range" id="aperture" min="0" max="8" value="3" step="1">
+      </div>
+      <div class="dial-row">
+        <div class="dial-row-head"><span class="name">Shutter speed</span><span class="val mono" id="ssVal">1/250s</span></div>
+        <input type="range" id="shutter" min="0" max="8" value="3" step="1">
+      </div>
+      <div class="dial-row">
+        <div class="dial-row-head"><span class="name">ISO</span><span class="val mono" id="isoVal">400</span></div>
+        <input type="range" id="iso" min="0" max="6" value="2" step="1">
+      </div>
+    </div>
+
+    <div class="preview-wrap">
+      <div class="preview">
+        <div class="grain-local" id="grainLocal"></div>
+        <div class="wash" id="wash"></div>
+        <div class="frame-tag mono" id="frameTag">f/2.8 · 1/250s · ISO 400</div>
+      </div>
+      <div class="verdict mono" id="verdict">balanced exposure</div>
+    </div>
+  </div>
+</section>
+
+<section class="journal" id="journal">
+  <div class="sheet-header" style="border-bottom:none; padding-bottom:0;">
+    <div>
+      <div class="eyebrow" style="margin-bottom:1rem;">From the notebook</div>
+      <h2>Field notes</h2>
+    </div>
+  </div>
+  <div class="journal-list">
+    <a class="entry" href="#" style="text-decoration:none; color:inherit;">
+      <div class="date mono">MAR 04</div>
+      <div>
+        <h3>Shoot for the shadows, not the highlights</h3>
+        <p class="excerpt">Highlights blow out and stay blown out. Shadows hold detail you can pull back later. A habit worth building before you ever touch a histogram.</p>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+    <a class="entry" href="#" style="text-decoration:none; color:inherit;">
+      <div class="date mono">FEB 19</div>
+      <div>
+        <h3>The best light happens twice a day, briefly</h3>
+        <p class="excerpt">Golden hour is generous with time compared to the true edge — the four or five minutes right at sunrise when the color hasn't settled yet.</p>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+    <a class="entry" href="#" style="text-decoration:none; color:inherit;">
+      <div class="date mono">JAN 27</div>
+      <div>
+        <h3>A tripod changes what you photograph, not just how</h3>
+        <p class="excerpt">Slowing down to set up a shot changes what you notice. Some of the best frames come from the extra ninety seconds a tripod forces on you.</p>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+    <a class="entry" href="#" style="text-decoration:none; color:inherit;">
+      <div class="date mono">DEC 11</div>
+      <div>
+        <h3>Grain is not a flaw to correct</h3>
+        <p class="excerpt">Pushed film and high ISO digital both leave texture behind. Treated as a decision instead of an accident, grain becomes part of the image's voice.</p>
+      </div>
+      <div class="arrow">→</div>
+    </a>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="mark">LAT<span>&middot;</span>ENT</div>
+  <div class="cols">
+    <div class="col">
+      <h4>Archive</h4>
+      <a href="#frames">Contact sheets</a>
+      <a href="#journal">Field notes</a>
+      <a href="#exposure">The exposure triangle</a>
+    </div>
+    <div class="col">
+      <h4>Studio</h4>
+      <a href="#">Prints</a>
+      <a href="#">Workshops</a>
+      <a href="#">Get in touch</a>
+    </div>
+  </div>
+  <div class="fine mono">© LATENT JOURNAL — SHOT ON FILM, DEVELOPED WITH PATIENCE.</div>
+</footer>
+
+<script>
+  const apVals = ['f/1.4','f/2','f/2.8','f/4','f/5.6','f/8','f/11','f/16','f/22'];
+  const apDepth = ['very shallow','shallow','shallow','moderate','moderate','deep','deep','very deep','maximum'];
+  const ssVals = ["1/2000s","1/1000s","1/500s","1/250s","1/125s","1/60s","1/15s","1/4s","1s"];
+  const ssStop = [-4,-3,-2,-1,0,1,2,3,4]; // stops relative to 1/125 baseline-ish
+  const isoVals = [100,200,400,800,1600,3200,6400];
+
+  const apEl = document.getElementById('aperture');
+  const ssEl = document.getElementById('shutter');
+  const isoEl = document.getElementById('iso');
+  const apValEl = document.getElementById('apVal');
+  const ssValEl = document.getElementById('ssVal');
+  const isoValEl = document.getElementById('isoVal');
+  const wash = document.getElementById('wash');
+  const frameTag = document.getElementById('frameTag');
+  const verdict = document.getElementById('verdict');
+
+  // stops of light for each control at each index (roughly, wider ap index = wider aperture = more light)
+  const apStops = [4,3,2,1,0,-1,-2,-3,-4]; // f/1.4 .. f/22, wide = more light
+  const ssStops = [-4,-3,-2,-1,0,1,2,3,4]; // fast .. slow, slow = more light
+  const isoStops = [-2,-1,0,1,2,3,4]; // low..high, high = more "light" (sensitivity)
+
+  function update(){
+    const ai = +apEl.value, si = +ssEl.value, ii = +isoEl.value;
+    apValEl.textContent = apVals[ai];
+    ssValEl.textContent = ssVals[si];
+    isoValEl.textContent = isoVals[ii];
+    frameTag.textContent = apVals[ai] + ' · ' + ssVals[si] + ' · ISO ' + isoVals[ii];
+
+    const totalStops = apStops[ai] + ssStops[si] + isoStops[ii];
+    // map totalStops (~ -6 to 6) to brightness wash opacity, both directions
+    let overOpacity = 0, underOpacity = 0;
+    if(totalStops > 0){ overOpacity = Math.min(totalStops/6, 1) * 0.8; }
+    if(totalStops < 0){ underOpacity = Math.min(-totalStops/6, 1) * 0.8; }
+
+    if(overOpacity > 0){
+      wash.style.background = 'var(--paper)';
+      wash.style.opacity = overOpacity;
+    } else if(underOpacity > 0){
+      wash.style.background = 'var(--black)';
+      wash.style.opacity = underOpacity;
+    } else {
+      wash.style.opacity = 0;
+    }
+
+    verdict.classList.remove('good');
+    if(Math.abs(totalStops) <= 1){
+      verdict.textContent = 'balanced exposure';
+      verdict.classList.add('good');
+    } else if(totalStops > 1){
+      verdict.textContent = totalStops > 3 ? 'badly overexposed' : 'slightly overexposed';
+    } else {
+      verdict.textContent = totalStops < -3 ? 'badly underexposed' : 'slightly underexposed';
+    }
+
+    // grain increases with ISO
+    const grainOpacity = 0.06 + (ii/6)*0.32;
+    document.getElementById('grainLocal').style.opacity = grainOpacity;
+  }
+
+  [apEl, ssEl, isoEl].forEach(el => el.addEventListener('input', update));
+  update();
+
+  // local grain svg
+  const grainLocal = document.getElementById('grainLocal');
+  grainLocal.innerHTML = '<svg width="100%" height="100%" style="display:block;"><filter id="ln"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"/></filter><rect width="100%" height="100%" filter="url(#ln)"/></svg>';
+</script>
+
+</body>
+</html>
